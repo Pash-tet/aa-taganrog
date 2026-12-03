@@ -1,6 +1,6 @@
 ---
 title: Новогоднее открытое собрание группы «Надежда»
-description: 31 декабря 2026 года группа «Надежда» приглашает на традиционное новогоднее открытое собрание в 13:00. Вечернее собрание в 17:00 проводиться не будет.
+description: 31 декабря 2026 года группа «Надежда» приглашает на традиционное новогоднее открытое собрание в 13:00. Вечернее собрание в 18:00 проводиться не будет.
 pubDate: 2026-12-03
 author: Группа АА «Надежда»
 ---
@@ -28,7 +28,7 @@ author: Группа АА «Надежда»
       <span class="badge badge-ghost badge-sm">Вечернее собрание</span>
       <span class="badge badge-ghost badge-sm">31 декабря 2026</span>
     </div>
-    <p class="mt-4 text-4xl font-bold tracking-tight text-base-content/40 line-through sm:text-5xl">17:00</p>
+    <p class="mt-4 text-4xl font-bold tracking-tight text-base-content/40 line-through sm:text-5xl">18:00</p>
     <p class="mt-1 text-sm font-semibold text-base-content/70">Собрание проводиться не будет</p>
     <p class="mt-3 text-xs leading-relaxed text-base-content/60">
       В этот день вечерней встречи не будет. Ждём вас днём — в 13:00.

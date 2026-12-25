@@ -10,6 +10,11 @@ export interface PhoneContact {
 export interface ContactsData {
   email: string
   phones: PhoneContact[]
+  correspondence: {
+    address: string
+    recipient: string
+    email: string
+  }
 }
 
 export function getContacts(): ContactsData {

@@ -4,7 +4,7 @@ media:
 
 content:
   - name: contacts
-    label: Контакты (телефоны и email)
+    label: Контакты
     type: file
     path: src/content/contacts.json
     fields:
@@ -31,6 +31,24 @@ content:
           - name: note
             label: Примечание
             type: string
+
+      - name: correspondence
+        label: Служба переписки АА России
+        type: object
+        required: true
+        fields:
+          - name: address
+            label: Почтовый адрес
+            type: string
+            required: true
+          - name: recipient
+            label: Получатель
+            type: string
+            required: true
+          - name: email
+            label: Электронная почта
+            type: string
+            required: true
 
   - name: news
     label: Новости

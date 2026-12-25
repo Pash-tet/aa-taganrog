@@ -17,5 +17,10 @@
       "tel": "+79956150646",
       "primary": false
     }
-  ]
+  ],
+  "correspondence": {
+    "address": "101000, Москва, а/я 710",
+    "recipient": "Фонд «Единство»",
+    "email": "perepiska@rsoaa.ru"
+  }
 }

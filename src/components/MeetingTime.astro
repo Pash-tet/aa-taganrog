@@ -1,0 +1,52 @@
+---
+import type { AAMeeting } from "../utils/meetings"
+
+const holidayDate = "2026-12-31"
+const holiday = {
+  id: "thu-nadezhda-1800",
+  date: holidayDate,
+  timeStart: "13:00",
+  timeEnd: "14:00",
+  typeNote: "Новогоднее открытое собрание"
+}
+const { meeting } = Astro.props as { meeting: AAMeeting }
+const dateLabel = new Date(holidayDate).toLocaleDateString("ru-RU", {
+  timeZone: "Europe/Moscow",
+  day: "numeric",
+  month: "long",
+  year: "numeric"
+})
+---
+
+{
+  meeting.id === holiday.id ? (
+    <span data-holiday={JSON.stringify(holiday)}>
+      <span data-regular>{meeting.time}</span>
+      <noscript> · Разовая замена вечернего собрания — </noscript>
+      <span data-special>
+        {holiday.timeStart} – {holiday.timeEnd}
+        <span class="block text-xs text-primary">
+          {dateLabel} — {holiday.typeNote}
+        </span>
+      </span>
+    </span>
+  ) : (
+    meeting.time
+  )
+}
+
+<script>
+  import { activeHoliday } from "../utils/holiday"
+
+  const row = document.querySelector<HTMLElement>("[data-holiday]")
+  if (row) {
+    const refresh = () => {
+      const active = Boolean(activeHoliday(new Date()))
+      row.querySelector<HTMLElement>("[data-regular]")!.hidden = active
+      row.querySelector<HTMLElement>("[data-special]")!.hidden = !active
+    }
+    refresh()
+    window.setInterval(refresh, 60000)
+    document.addEventListener("visibilitychange", refresh)
+  }
+</script>

@@ -1,0 +1,171 @@
+---
+import MeetingTime from "../components/MeetingTime.astro"
+import { Icon } from "astro-icon/components"
+import { withBase } from "../utils/paths"
+import { getSortedAAMeetings } from "../utils/meetings"
+
+const meetings = (await getSortedAAMeetings()).map(({ data }) => ({
+  ...data,
+  group: data.group.replace(/^[«"]+|[»"]+$/g, "")
+}))
+---
+
+<section
+  id="upcoming"
+  class="card border border-primary/40 bg-base-200 shadow-xs"
+>
+  <div data-week class="card-body p-6 sm:p-8">
+    <h2 class="card-title">
+      <a class="link link-primary" href={withBase("/sobraniya")}
+        >Расписание собраний АА</a
+      >
+    </h2>
+    <ul>
+      {
+        meetings.map((meeting) => (
+          <li data-meeting={JSON.stringify(meeting)}>
+            {meeting.day}, <MeetingTime meeting={meeting} /> — «{meeting.group}
+            », {meeting.address}
+            {meeting.office && ` (${meeting.office})`}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div data-next hidden class="card-body space-y-4 p-6 sm:p-8">
+    <div
+      class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+    >
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            data-label
+            class="badge text-xs font-semibold tracking-wide badge-primary"
+          >
+          </span>
+          <span
+            data-note
+            class="inline-flex items-center gap-1 text-xs font-medium text-primary"
+          >
+            <Icon name="lucide:info" class="h-3.5 w-3.5 shrink-0" />
+            <span></span>
+          </span>
+        </div>
+        <h2
+          class="text-xl font-bold tracking-tight text-base-content sm:text-2xl"
+        >
+        </h2>
+        <p class="max-w-2xl text-xs text-base-content/80 sm:text-sm">
+          Вам не нужно записываться заранее — просто приходите ко времени.
+          Новичков всегда встречают, наливают чай и всё спокойно объясняют.
+        </p>
+      </div>
+
+      <div class="flex shrink-0 items-center">
+        <a
+          href={withBase("/sobraniya")}
+          class="btn shadow-xs btn-neutral btn-sm sm:btn-md"
+        >
+          <span>Смотреть остальные дни</span>
+          <Icon name="lucide:arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+    </div>
+
+    <div
+      class="flex flex-col gap-3 rounded-xl border border-base-300 bg-base-100 p-4 md:flex-row md:items-center md:justify-between"
+    >
+      <div
+        class="flex shrink-0 items-center gap-2.5 text-sm font-semibold text-primary"
+      >
+        <Icon name="lucide:clock" class="h-4 w-4 shrink-0" />
+        <span data-time></span>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs sm:text-sm">
+        <Icon name="lucide:map-pin" class="h-4 w-4 shrink-0 text-primary" />
+        <span data-address class="text-base-content/85"></span>
+        <a
+          data-map
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost text-xs whitespace-nowrap text-primary btn-xs hover:bg-primary/10"
+        >
+          <Icon name="lucide:navigation" class="h-3.5 w-3.5" />
+          <span>На карте</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { activeHoliday } from "../utils/holiday"
+  import type { AAMeeting } from "../utils/meetings"
+
+  const root = document.querySelector("#upcoming")!
+  const week = root.querySelector<HTMLElement>("[data-week]")!
+  const card = root.querySelector<HTMLElement>("[data-next]")!
+  const meetings: AAMeeting[] = Array.from(
+    week.querySelectorAll<HTMLElement>("[data-meeting]"),
+    (row) => JSON.parse(row.dataset.meeting!)
+  )
+  const clock = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Moscow",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  })
+  const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+  function updateMeeting() {
+    const now = new Date()
+    const holiday = activeHoliday(now)
+    const schedule = holiday
+      ? meetings.map((m) =>
+          m.id === holiday.id
+            ? {
+                ...m,
+                ...holiday,
+                time: `${holiday.timeStart} – ${holiday.timeEnd}`,
+                type: "Открытое"
+              }
+            : m
+        )
+      : meetings
+    const parts = Object.fromEntries(
+      clock.formatToParts(now).map(({ type, value }) => [type, value])
+    )
+    const day = weekdays.indexOf(parts.weekday) + 1
+    const time = `${parts.hour}:${parts.minute}`
+    const meeting =
+      schedule.find(
+        (m) => m.dayIndex > day || (m.dayIndex === day && m.timeEnd > time)
+      ) ?? schedule[0]
+    if (!meeting) return
+
+    const today = meeting.dayIndex === day && meeting.timeEnd > time
+    const tomorrow = meeting.dayIndex === (day % 7) + 1
+    const label = today ? "Сегодня" : tomorrow ? "Завтра" : "Ближайшее собрание"
+    card.querySelector("[data-label]")!.textContent =
+      `${label} • ${meeting.day}`
+    card.querySelector("h2")!.textContent =
+      `Приходите${today ? " сегодня" : ""} на группу «${meeting.group}»`
+    const note = card.querySelector<HTMLElement>("[data-note]")!
+    note.hidden = !meeting.typeNote
+    note.querySelector("span")!.textContent = meeting.typeNote ?? ""
+    card.querySelector("[data-time]")!.textContent =
+      `Время проведения: ${meeting.time}`
+    card.querySelector("[data-address]")!.textContent =
+      meeting.address + (meeting.office ? ` (${meeting.office})` : "")
+    card.querySelector<HTMLAnchorElement>("[data-map]")!.href =
+      `https://yandex.ru/maps/?text=${encodeURIComponent("Таганрог " + meeting.address)}`
+    week.hidden = true
+    card.hidden = false
+  }
+
+  updateMeeting()
+  window.setInterval(updateMeeting, 60000)
+  document.addEventListener("visibilitychange", updateMeeting)
+</script>

@@ -1,4 +1,5 @@
 ---
+import MeetingTime from "../components/MeetingTime.astro"
 import { withBase } from "../utils/paths"
 import Layout from "../layouts/Layout.astro"
 import { getSortedAAMeetings } from "../utils/meetings"
@@ -59,7 +60,7 @@ const meetings = await getSortedAAMeetings()
                     Группа «{item.group}»
                   </div>
                   <div class="text-sm font-medium text-base-content/90">
-                    Время: {item.time}
+                    Время: <MeetingTime meeting={item} />
                   </div>
                 </div>
 
